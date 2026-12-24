@@ -28,8 +28,10 @@ _ASSETS_DIR = os.path.join(_PROJECT_ROOT, "assets")
 # ROBOT — Conexión, workspace y movimientos de agarre
 # =============================================================================
 
-# Dirección IP del Niryo One en la red local (ajustar al entorno de laboratorio).
-ROBOT_IP = "172.16.126.177"
+# Dirección IP del robot en la red local. Se lee de la variable de entorno NIRYO_ROBOT_IP;
+# si no está definida (o está vacía) se usa la dirección del laboratorio.
+DEFAULT_ROBOT_IP = "172.16.126.177"
+ROBOT_IP = os.environ.get("NIRYO_ROBOT_IP", "").strip() or DEFAULT_ROBOT_IP
 
 # Pose de escaneo: la cámara embarcada observa el workspace completo (x, y, z, roll, pitch, yaw).
 SCANNING_POSITION = (0.005, -0.13, 0.23, 2.93, 1.5, 1.43)

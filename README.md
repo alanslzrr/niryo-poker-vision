@@ -41,7 +41,7 @@ Per-class figures of the published model on the validation split, with the origi
 
 In operation, predictions with a confidence below 0.7 are reported as `UNKNOWN` and those dice are not picked. On the validation split this rule rejects 6 images, including the three errors, and the remaining 196 are correct.
 
-Classifying one crop takes a median of 0.34 ms and a 95th percentile of 0.80 ms on an Apple M4 Pro (ONNX Runtime 1.24.4, CPU provider, one crop per call, resizing and normalisation included).
+Classifying one crop takes a median of 0.32 ms and a 95th percentile of 0.36 ms on an Apple M4 Pro (ONNX Runtime 1.24.4, CPU provider, one crop per call, resizing and normalisation included). The values are the middle result of three series of 2,000 calls on a computer that was also running other processes; the medians ranged from 0.28 to 0.32 ms.
 
 ### How the validation figure should be read
 

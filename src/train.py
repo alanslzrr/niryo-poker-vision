@@ -15,7 +15,6 @@ Uso desde la raíz del paquete::
     python train.py
 """
 
-import os
 import random
 
 import cv2
@@ -24,22 +23,21 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 from sklearn.metrics import classification_report, confusion_matrix
-from sklearn.model_selection import train_test_split
 from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
 from torchvision import transforms
 
 from config import CHECKPOINT_PATH, CNN_INPUT_SIZE, DATASET_DIR, DICE_FACES, ONNX_MODEL_PATH
+from dataset import SPLIT_SEED, list_images, random_split
 
 # ============================================================================
 # HIPERPARAMETROS
 # ============================================================================
 
-SEED = 42
+SEED = SPLIT_SEED
 BATCH_SIZE = 8
 NUM_EPOCHS = 50
 LEARNING_RATE = 1e-3
 WEIGHT_DECAY = 1e-4
-TRAIN_SPLIT = 0.8
 NUM_CLASSES = len(DICE_FACES)
 
 
@@ -84,25 +82,14 @@ class DiceDataset(Dataset):
         return img, self.labels[idx]
 
 
-def load_dataset():
-    """Recorre ``DATASET_DIR`` y construye listas paralelas de rutas e índices de clase.
-
-    Returns:
-        Tupla ``(paths, labels)`` con ``labels`` como array NumPy de enteros ``0 .. len(DICE_FACES)-1``.
-    """
-    paths = []
-    labels = []
-
-    for class_idx, face in enumerate(DICE_FACES):
-        class_dir = os.path.join(DATASET_DIR, face)
-        if not os.path.isdir(class_dir):
-            continue
-        for fname in os.listdir(class_dir):
-            if fname.lower().endswith(".png"):
-                paths.append(os.path.join(class_dir, fname))
-                labels.append(class_idx)
-
-    return paths, np.array(labels)
+def build_train_transform():
+    """Aumento aplicado solo en entrenamiento sobre tensores CHW en [0, 1]."""
+    return transforms.Compose([
+        transforms.RandomRotation(30),
+        transforms.RandomHorizontalFlip(p=0.5),
+        transforms.ColorJitter(brightness=0.3, contrast=0.3),
+        transforms.RandomAffine(degrees=0, translate=(0.1, 0.1)),
+    ])
 
 
 # ============================================================================
@@ -267,7 +254,7 @@ def train():
     print(f"Device: {device}")
 
     # 1) Cargar dataset
-    paths, labels = load_dataset()
+    paths, labels = list_images(DATASET_DIR)
     if len(paths) == 0:
         print(f"[ERROR] No se encontraron imagenes en {DATASET_DIR}")
         return
@@ -278,20 +265,13 @@ def train():
         print(f"  {face}: {count}")
 
     # 2) Split train/val estratificado
-    train_paths, val_paths, train_labels, val_labels = train_test_split(
-        paths, labels, test_size=1 - TRAIN_SPLIT, stratify=labels, random_state=SEED
-    )
+    train_idx, val_idx = random_split(labels)
+    train_paths, val_paths = [paths[i] for i in train_idx], [paths[i] for i in val_idx]
+    train_labels, val_labels = labels[train_idx], labels[val_idx]
     print(f"\nTrain: {len(train_paths)} | Val: {len(val_paths)}")
 
     # 3) Augmentation (solo train)
-    train_transform = transforms.Compose([
-        transforms.RandomRotation(30),
-        transforms.RandomHorizontalFlip(p=0.5),
-        transforms.ColorJitter(brightness=0.3, contrast=0.3),
-        transforms.RandomAffine(degrees=0, translate=(0.1, 0.1)),
-    ])
-
-    train_dataset = DiceDataset(train_paths, train_labels, transform=train_transform)
+    train_dataset = DiceDataset(train_paths, train_labels, transform=build_train_transform())
     val_dataset = DiceDataset(val_paths, val_labels, transform=None)
 
     # 4) DataLoaders

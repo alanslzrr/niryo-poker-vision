@@ -1,0 +1,12 @@
+{
+  "operation": "DiceClassifier.classify, one crop per call, disk reads excluded",
+  "calls": 2000,
+  "median_ms": 0.321,
+  "p95_ms": 0.361,
+  "provider": "CPUExecutionProvider",
+  "cpu": "Apple M4 Pro",
+  "system": "Darwin arm64",
+  "python": "3.12.13",
+  "onnxruntime": "1.24.4",
+  "opencv": "4.13.0"
+}

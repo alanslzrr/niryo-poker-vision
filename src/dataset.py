@@ -5,11 +5,18 @@ Proporciona creación de árbol de carpetas por clase, guardado de recortes PNG 
 interactivo opcional para etiquetar detecciones. El flujo principal de captura en laboratorio
 está implementado de forma más completa en ``capture.py``; este módulo puede reutilizarse para
 scripts auxiliares o integración futura con ``ui.process_command``.
+
+También reúne la lectura del dataset versionado (listado ordenado, partición aleatoria, bloques de
+captura y correcciones de etiquetas) que comparten ``train.py``, ``evaluate.py`` y
+``train_session_split.py``.
 """
 
+import csv
+import json
 import os
+import re
 import time
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Dict, List, Tuple
 
 import cv2
 import numpy as np
@@ -18,6 +25,104 @@ from config import DATASET_DIR, DICE_FACES
 
 if TYPE_CHECKING:
     from robot import NiryoVisionPicker
+
+# Partición aleatoria estratificada 80/20 usada por ``train.py``.
+SPLIT_SEED = 42
+TRAIN_SPLIT = 0.8
+
+# Pausa entre capturas (segundos) a partir de la cual empieza un nuevo bloque de captura.
+CAPTURE_BLOCK_GAP_S = 60.0
+
+# Etiquetas revisadas a mano: columnas ``file`` (relativa a DATASET_DIR), ``label`` y ``corrected_label``.
+LABEL_CORRECTIONS_PATH = os.path.join(DATASET_DIR, "label_corrections.csv")
+
+
+# ============================================================================
+# LECTURA DEL DATASET VERSIONADO
+# ============================================================================
+
+def list_images(dataset_dir: str = DATASET_DIR) -> Tuple[List[str], np.ndarray]:
+    """Lista los ``.png`` por clase en orden alfabético.
+
+    El orden importa: la partición aleatoria depende de él, y ``os.listdir`` no lo garantiza.
+
+    Returns:
+        Tupla ``(paths, labels)``; ``labels`` son índices sobre ``DICE_FACES`` según la carpeta.
+    """
+    paths: List[str] = []
+    labels: List[int] = []
+    for class_idx, face in enumerate(DICE_FACES):
+        class_dir = os.path.join(dataset_dir, face)
+        if not os.path.isdir(class_dir):
+            continue
+        for fname in sorted(os.listdir(class_dir)):
+            if fname.lower().endswith(".png"):
+                paths.append(os.path.join(class_dir, fname))
+                labels.append(class_idx)
+    return paths, np.array(labels, dtype=int)
+
+
+def random_split(labels: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """Partición aleatoria estratificada de ``train.py``.
+
+    Returns:
+        Índices ``(train, val)`` sobre el orden de ``list_images``.
+    """
+    from sklearn.model_selection import train_test_split
+
+    train_idx, val_idx = train_test_split(
+        np.arange(len(labels)), test_size=1 - TRAIN_SPLIT, stratify=labels, random_state=SPLIT_SEED
+    )
+    return train_idx, val_idx
+
+
+def capture_timestamps(paths: List[str]) -> np.ndarray:
+    """Instante de captura en segundos (época Unix), leído del nombre ``<cara>_<ms>.png``."""
+    return np.array(
+        [int(os.path.splitext(os.path.basename(p))[0].rsplit("_", 1)[1]) for p in paths]
+    ) / 1000.0
+
+
+def capture_blocks(timestamps: np.ndarray, gap_s: float = CAPTURE_BLOCK_GAP_S) -> np.ndarray:
+    """Numera los bloques de captura: uno nuevo tras cada pausa mayor que ``gap_s``."""
+    order = np.argsort(timestamps, kind="stable")
+    starts = np.diff(timestamps[order], prepend=timestamps[order[0]]) > gap_s
+    blocks = np.empty(len(timestamps), dtype=int)
+    blocks[order] = np.cumsum(starts)
+    return blocks
+
+
+def load_label_corrections(path: str = LABEL_CORRECTIONS_PATH) -> Dict[str, str]:
+    """Lee las correcciones como diccionario ``"<carpeta>/<archivo>" -> cara corregida``."""
+    with open(path, newline="", encoding="utf-8") as handle:
+        return {row["file"]: row["corrected_label"] for row in csv.DictReader(handle)}
+
+
+def apply_label_corrections(
+    paths: List[str], labels: np.ndarray, corrections: Dict[str, str]
+) -> np.ndarray:
+    """Devuelve una copia de ``labels`` con las correcciones aplicadas; no mueve archivos."""
+    corrected = labels.copy()
+    for i, path in enumerate(paths):
+        key = f"{os.path.basename(os.path.dirname(path))}/{os.path.basename(path)}"
+        if key in corrections:
+            corrected[i] = DICE_FACES.index(corrections[key])
+    return corrected
+
+
+def write_json(path: str, content: dict) -> None:
+    """Escribe ``content`` como JSON indentado, con las filas de enteros en una sola línea."""
+    text = json.dumps(content, indent=2)
+    text = re.sub(r"\[\s+(\d+(?:,\s+\d+)*)\s+\]", lambda m: "[" + " ".join(m[1].split()) + "]", text)
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text + "\n")
+    print(f"Written {path}")
+
+
+# ============================================================================
+# CAPTURA Y REVISIÓN
+# ============================================================================
 
 
 def ensure_dataset_dirs(dataset_dir: str = DATASET_DIR) -> None:

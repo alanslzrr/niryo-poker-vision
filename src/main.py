@@ -4,7 +4,7 @@ Sistema de vision para robot Niryo: deteccion, seleccion y pick-and-place de pie
 OBJETIVO:
     Implementar un sistema de vision robotica que permita detectar piezas (circulares
     y cuadradas) por color (rojo, verde, azul) sobre un workspace calibrado, y
-    recogerlas de forma automatizada mediante el robot Niryo One.
+    recogerlas de forma automatizada mediante el robot Niryo Ned2.
 
 METODOLOGIA:
     - Calibracion del workspace mediante deteccion de 4 dianas con HoughCircles.
@@ -13,7 +13,11 @@ METODOLOGIA:
     - Transformacion perspectiva pixel -> coordenadas relativas -> coordenadas Cartesianas del robot.
     - Control interactivo por terminal con filtros y seleccion manual de la pieza a recoger.
 
-
+AUTORES:
+    Yago Ramos Sanchez, Alan Ariel Salazar
+    Universidad Intercontinental de la Empresa
+    Ingenieria en Sistemas Inteligentes
+    Computer Vision
 """
 
 import queue

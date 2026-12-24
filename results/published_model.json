@@ -1,0 +1,207 @@
+{
+  "model": "assets/models/dice_classifier.onnx",
+  "split": "random stratified 80/20 split of train.py (seed 42) rebuilt from the sorted file list; the validation part also selected the checkpoint. This is not a test set.",
+  "dataset": {
+    "images": 1007,
+    "train": 805,
+    "validation": 202,
+    "classes": {
+      "9": 154,
+      "10": 196,
+      "J": 152,
+      "Q": 160,
+      "K": 197,
+      "A": 148
+    },
+    "corrected_labels": 21,
+    "corrected_labels_in_train": 19,
+    "corrected_labels_in_validation": 2
+  },
+  "validation_original_labels": {
+    "images": 202,
+    "correct": 199,
+    "accuracy": 0.9851,
+    "accuracy_wilson_95": [
+      0.9573,
+      0.9949
+    ],
+    "majority_class_accuracy": 0.198,
+    "macro_f1": 0.9856,
+    "per_class": {
+      "9": {
+        "precision": 0.9118,
+        "recall": 1.0,
+        "f1": 0.9538,
+        "support": 31
+      },
+      "10": {
+        "precision": 1.0,
+        "recall": 0.9231,
+        "f1": 0.96,
+        "support": 39
+      },
+      "J": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 30
+      },
+      "Q": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 32
+      },
+      "K": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 40
+      },
+      "A": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 30
+      }
+    },
+    "confusion_matrix": [
+      [31, 0, 0, 0, 0, 0],
+      [3, 36, 0, 0, 0, 0],
+      [0, 0, 30, 0, 0, 0],
+      [0, 0, 0, 32, 0, 0],
+      [0, 0, 0, 0, 40, 0],
+      [0, 0, 0, 0, 0, 30]
+    ]
+  },
+  "validation_corrected_labels": {
+    "images": 202,
+    "correct": 197,
+    "accuracy": 0.9752,
+    "accuracy_wilson_95": [
+      0.9434,
+      0.9894
+    ],
+    "majority_class_accuracy": 0.203,
+    "macro_f1": 0.9759,
+    "per_class": {
+      "9": {
+        "precision": 0.8529,
+        "recall": 1.0,
+        "f1": 0.9206,
+        "support": 29
+      },
+      "10": {
+        "precision": 1.0,
+        "recall": 0.878,
+        "f1": 0.9351,
+        "support": 41
+      },
+      "J": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 30
+      },
+      "Q": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 32
+      },
+      "K": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 40
+      },
+      "A": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 30
+      }
+    },
+    "confusion_matrix": [
+      [29, 0, 0, 0, 0, 0],
+      [5, 36, 0, 0, 0, 0],
+      [0, 0, 30, 0, 0, 0],
+      [0, 0, 0, 32, 0, 0],
+      [0, 0, 0, 0, 40, 0],
+      [0, 0, 0, 0, 0, 30]
+    ]
+  },
+  "validation_disagreements": [
+    {
+      "file": "10/10_1774632538058.png",
+      "label": "10",
+      "corrected_label": "10",
+      "prediction": "9",
+      "confidence": 0.51
+    },
+    {
+      "file": "9/9_1774629174477.png",
+      "label": "9",
+      "corrected_label": "10",
+      "prediction": "9",
+      "confidence": 0.529
+    },
+    {
+      "file": "10/10_1774629530317.png",
+      "label": "10",
+      "corrected_label": "10",
+      "prediction": "9",
+      "confidence": 0.601
+    },
+    {
+      "file": "9/9_1774629252238.png",
+      "label": "9",
+      "corrected_label": "10",
+      "prediction": "9",
+      "confidence": 0.528
+    },
+    {
+      "file": "10/10_1774632543609.png",
+      "label": "10",
+      "corrected_label": "10",
+      "prediction": "9",
+      "confidence": 0.515
+    }
+  ],
+  "validation_with_confidence_threshold": {
+    "threshold": 0.7,
+    "accepted": 196,
+    "accepted_correct_original_labels": 196,
+    "rejected_as_unknown": 6
+  },
+  "duplicates": {
+    "validation_images": 202,
+    "byte_identical_files_in_dataset": 72,
+    "byte_identical_to_a_training_file": {
+      "images": 25,
+      "share": 0.1238
+    },
+    "near_duplicate_threshold_mean_abs_difference": 7.185,
+    "near_duplicate_of_a_training_image": {
+      "images": 123,
+      "share": 0.6089
+    },
+    "model_on_validation_images_without_near_duplicate": {
+      "images": 79,
+      "correct": 79,
+      "accuracy": 1.0
+    },
+    "same_class_training_image_within_1_s": {
+      "images": 123,
+      "share": 0.6089
+    },
+    "same_class_training_image_within_5_s": {
+      "images": 190,
+      "share": 0.9406
+    },
+    "pixel_nearest_neighbour_baseline": {
+      "correct": 179,
+      "accuracy": 0.8861
+    }
+  }
+}

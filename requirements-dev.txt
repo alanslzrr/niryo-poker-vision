@@ -1,0 +1,5 @@
+# Tests and evaluation of the published ONNX model
+-r requirements.txt
+matplotlib==3.10.8
+pytest==9.0.3
+scikit-learn==1.8.0

@@ -1,16 +1,5 @@
-opencv-python>=4.5
-numpy>=1.21
-pyniryo>=1.1
-onnxruntime>=1.15
-torch>=2.0
-torchvision>=0.15
-scikit-learn>=1.3
-pdfplumber
-pandas
-openpyxl
-PyMuPDF
-pillow
-pytesseract
-pyniryo
-opencv-python 
-numpy
+# Runtime: detection, classification and robot control (Python 3.11 or later)
+numpy==2.4.4
+onnxruntime==1.24.4
+opencv-python==4.13.0.92
+pyniryo==1.2.4

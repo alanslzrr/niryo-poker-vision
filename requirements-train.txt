@@ -1,0 +1,6 @@
+# Training and ONNX export
+-r requirements-dev.txt
+onnx==1.21.0
+onnxscript==0.6.2
+torch==2.11.0
+torchvision==0.26.0

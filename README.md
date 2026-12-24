@@ -124,7 +124,7 @@ niryo-poker-vision/
 │   ├── dataset/                   crops by face, and label_corrections.csv
 │   ├── media/                     photographs and recordings
 │   └── models/                    dice_classifier.onnx and its .onnx.data weights
-├── results/                       figures written by the evaluation scripts
+├── results/                       metrics (JSON) and figures written by the evaluation scripts
 ├── src/
 │   ├── poker.py                   main application
 │   ├── vision.py                  workspace detection and homography
@@ -138,7 +138,7 @@ niryo-poker-vision/
 │   ├── evaluate.py                evaluation of the published model
 │   ├── train_session_split.py     session-based retraining
 │   └── main.py, ui.py             earlier laboratory exercise with coloured pieces
-├── tests/                         hand evaluator, preprocessing, geometry, configuration
+├── tests/                         hand evaluator, preprocessing, geometry, configuration, dataset splits
 ├── requirements.txt               application
 ├── requirements-dev.txt           application, tests and evaluation
 └── requirements-train.txt         all of the above and training

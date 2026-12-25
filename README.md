@@ -4,6 +4,8 @@
 
 **A robot arm that sees the objects in front of it, recognises them and puts them in order.**
 
+[Project presentation](https://alansalazar.com/projects/niryo-poker-vision/1)
+
 This project comes from the need to handle objects whose position is not known in advance. Poker dice are the test case. Its main value is the complete path from the image to the movement, with the reliability of the recognition measured on images from a different day.
 
 The robot is a Niryo Ned2. The system takes a frame from the arm's camera, locates the workspace and the dice with classical OpenCV operations, classifies the upper face of each die (9, 10, J, Q, K, A) with a convolutional neural network (CNN), evaluates the poker hand and places the dice in one column per face. The CNN was developed in PyTorch with 1,007 labelled crops (805 for training, 202 for validation) and runs with ONNX Runtime. It reaches 98.5% accuracy (199 of 202 images) on the validation split that was also used to select the checkpoint; the repository contains no independent test set for this model. In a separate retraining that holds out all captures from another day, test accuracy averages 90.9% over five seeds, with a range of 85.6% to 98.4%.
